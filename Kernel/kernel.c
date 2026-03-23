@@ -82,4 +82,5 @@ void kernel_main()
     setColor(0x0F);
     putString("Hello World\n");
     putString("Comment tu vas ?");
+    // TODO : Ajouter Le défilement du texte
 }
