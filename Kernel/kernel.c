@@ -27,60 +27,38 @@ void setColor(uint8_t color)
     vga.color = color;
 }
 
-uint8_t getIndex()
-{
-    uint8_t i = vga.row * VGA_WIDTH+ vga.col;
-    return i;
-}
-
-void endline()
-{
-    vga.col = 0;
-    vga.row++;
-}
-
 void putChar(char c)
 {
-    uint8_t index = getIndex();
 
     if(vga.col == VGA_WIDTH)
     {
-        endline();
+        vga.row++;
+        vga.col = 0;
     }
 
     switch (c)
     {
         case '\n':
-        {
-            endline();
+            vga.row++;
+            vga.col = 0;
             break;
-        }
+
         default:
-        {
-            vga.buffer[index] = vga.color << 8 | c;
+            vga.buffer[vga.row * VGA_WIDTH + vga.col] = vga.color << 8 | c;
             vga.col++;
-            break;
-        }
     }
 }
 
 void putString(char* str)
 {
     int i = 0;
-    char chr = str[0];
-
-    while(chr != 0)
-    {
-        putChar(chr);
-        chr = str[++i];
-    }
+    while(str[i] != 0)
+        putChar(str[i++]);
 }
 
 void kernel_main()
 {
     initializeVGA();
-    setColor(0x0F);
-    putString("Hello World\n");
-    putString("Comment tu vas ?");
-    // TODO : Ajouter Le défilement du texte
+    for(int i = 0; i < 10; i++)
+        putString("Hello World\n");
 }
