@@ -27,10 +27,33 @@ void setColor(uint8_t color)
     vga.color = color;
 }
 
+void setPosition(uint8_t x, uint8_t y)
+{
+    vga.col = x;
+    vga.row = y;
+}
+
+void scrollDown()
+{
+    for(int i = 0; i < VGA_WIDTH; i++)
+        vga.buffer[i] = 0;
+
+    for(int row = 1; row < VGA_HEIGHT; row++)
+    {
+        for(int column = 0; column < VGA_WIDTH; column++)
+        {
+            vga.buffer[(row-1) * VGA_WIDTH + column] = vga.buffer[row * VGA_WIDTH + column];
+        }
+    }
+
+    for(int i = 0; i < VGA_WIDTH; i++)
+        vga.buffer[24 * VGA_WIDTH + i] = 0;
+}
+
 void putChar(char c)
 {
 
-    if(vga.col == VGA_WIDTH)
+    if(vga.col >= VGA_WIDTH)
     {
         vga.row++;
         vga.col = 0;
@@ -47,6 +70,12 @@ void putChar(char c)
             vga.buffer[vga.row * VGA_WIDTH + vga.col] = vga.color << 8 | c;
             vga.col++;
     }
+
+    if(vga.row >= VGA_HEIGHT)
+    {
+        scrollDown();
+        vga.row = 24;
+    }
 }
 
 void putString(char* str)
@@ -59,6 +88,17 @@ void putString(char* str)
 void kernel_main()
 {
     initializeVGA();
-    for(int i = 0; i < 10; i++)
-        putString("Hello World\n");
+    putString("=== Debut ===\n");
+    for(int i = 1; i < 75; i++)
+    {
+        for(int k =0; k < 10000000; k++);
+
+        for(int j = 0; j < i; j++)
+        {
+            putChar('-');
+        }
+        
+        putChar('\n');
+    }
+    putString("=== Fin ===\n");
 }
