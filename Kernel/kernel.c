@@ -33,6 +33,17 @@ void setPosition(uint8_t x, uint8_t y)
     vga.row = y;
 }
 
+void clearScreen()
+{
+    for(int i = 0; i < VGA_HEIGHT; i++)
+    {
+        for(int j = 0; j < VGA_WIDTH; j++)
+        {
+            vga.buffer[i*VGA_WIDTH + j] = 0;
+        }
+    }
+}
+
 void scrollDown()
 {
     for(int i = 0; i < VGA_WIDTH; i++)
@@ -97,8 +108,9 @@ void kernel_main()
         {
             putChar('-');
         }
-        
+ 
         putChar('\n');
     }
     putString("=== Fin ===\n");
+    clearScreen();
 }
